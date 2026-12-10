@@ -1667,6 +1667,14 @@ now (2026-12-10).
 - Checked: `make test` passed all 1606 checks, `copies.sh` included,
   and `make test-headless` passed all 290, the same as before.
 
+### Phase 21: UTF-8 case folding (planned)
+
+The Latin-1 `OvaText.FoldCI` and `ToUpper` garble UTF-8. The fix is
+planned in ova_fmt's `PLAN.md`, §9 item 11 (2026-12-10): the Ada
+versions first, then ova_fmt_po, whose shared modules are copied here.
+This repo then links `ropesutf8` and `pounicode`, and the README lists
+pounicode under "Building".
+
 ## Testing
 
 - `make test` (no display): `TestRules`, `TestCalc`, `TestFiles`,
