@@ -1667,13 +1667,29 @@ now (2026-12-10).
 - Checked: `make test` passed all 1606 checks, `copies.sh` included,
   and `make test-headless` passed all 290, the same as before.
 
-### Phase 21: UTF-8 case folding (planned)
+### Phase 21: UTF-8 case folding [done]
 
-The Latin-1 `OvaText.FoldCI` and `ToUpper` garble UTF-8. The fix is
-planned in ova_fmt's `PLAN.md`, §9 item 11 (2026-12-10): the Ada
-versions first, then ova_fmt_po, whose shared modules are copied here.
-This repo then links `ropesutf8` and `pounicode`, and the README lists
-pounicode under "Building".
+The Latin-1 `OvaText.FoldCI` and `ToUpper` garbled UTF-8. Fixed as
+ova_fmt's `PLAN.md`, §9 item 11 (2026-12-10) planned: the Ada versions
+first (ova_fmt `d970ad8`, ova_cg_ada `04d8171`), then ova_fmt_po
+(`7e28efa`), whose `OvaText` now maps case with Ropes' new
+`RopesUtf8` (`1069c68`), simple mapping through pounicode's tables,
+lowering as the Ada `Ova_Fmt.Utf8_Case` does, byte for byte.
+
+- `OvaText.Mod` and `OvaEntities.Mod` are copied again from
+  ova_fmt_po (`test/copies.sh`).
+- The makefile links `ropesutf8` and `pounicode`, and the README's
+  "Building" installs pounicode before Ropes.
+- This repo's own case folding all goes through `OvaText.FoldCI`, so
+  it follows with no change of its own: `OvaCharacter`'s `Names`
+  (an Endurance Use's detail) and `Before` (the window's trait and
+  mod order, which must match the loader's `SortByName`), and
+  `OvaSave`'s label key ("companion" or "vehicle", ASCII).
+  `OvaRules.SameName` folds ASCII only, and stays so: the rules'
+  names are ASCII.
+- `TestModel` checks that `InsertTrait` puts éclair before Élan and
+  that an Endurance Use's "élan" ties to the Ability Élan. The old
+  Latin-1 `OvaText` fails both.
 
 ## Testing
 

@@ -25,7 +25,7 @@ file says otherwise.
 | The poc ova_fmt (loader, build, tests to copy) | `~/Repos/RPG/Tools/ova_fmt_po/` |
 | The Ada ova_fmt (gets the new keys first) | `~/Repos/RPG/Tools/ova_fmt/` |
 | pofltk (FLTK 1.4 binding) | `~/Repos/Oberon/pofltk/` (`README.md`, `AGENTS.md`, `examples/`, `doc/fltk-issues.md`); poc library `pofltk` in `$POCLIBDIR` |
-| polibfyaml, Ropes, ArgParser | `~/Repos/Oberon/polibfyaml`, `~/Repos/Oberon/Ropes`, `~/Repos/Oberon/ArgParser`; poc libraries in `$POCLIBDIR` (default `~/.local/lib/poc`) |
+| polibfyaml, Ropes, ArgParser, pounicode | `~/Repos/Oberon/polibfyaml`, `~/Repos/Oberon/Ropes`, `~/Repos/Oberon/ArgParser`, `~/Repos/Oberon/pounicode`; poc libraries in `$POCLIBDIR` (default `~/.local/lib/poc`), Ropes' two: `ropes` and `ropesutf8` |
 | poc | `/usr/bin/poc` (0.5.0); source and docs in `~/Repos/Oberon/Peaseblossom` (`doc/users-guide.md`, `doc/reference-guide.md`; the runtime, with `Platform.System`, in `rtl/llvm/`) |
 
 Read the pofltk, polibfyaml, Ropes and ArgParser `AGENTS.md` files
@@ -92,7 +92,8 @@ make print-VAR       # show a makefile variable
 - **Everything is compiled with `-OC`**, because polibfyaml and pofltk
   require it.
 - Link with `-library-path $(POCLIBDIR)`, which holds `argparser`,
-  `ropes`, `polibfyaml` and `pofltk`, and `-link -lfyaml`; pofltk's
+  `ropes`, `ropesutf8`, `pounicode`, `polibfyaml` and `pofltk`, and
+  `-link -lfyaml`; pofltk's
   manifest adds its own C++ and FLTK flags. The makefile unexports
   `POC_LIBRARY_PATH`, so `POCLIBDIR` is the only place it takes a
   library from.

@@ -4,7 +4,8 @@ MODULE TestModel; (* OvaCharacter's editing: what the window changes, and Endura
    OvaCharacter and then Recompute. Here those procedures alone: the
    order traits and mods are kept in, removing and changing them,
    copying a list of mods, and each Endurance Use tied to the Ability
-   or attack its detail names, which counts in that one's END, and
+   or attack its detail names, which counts in that one's END (names
+   compared ignoring UTF-8 case), and
    survives a save and a load with no notice; the NPC type, which sets
    the sheet's kind; an Ability's END of 0, not written unless
    overridden. Needs no display. *)
@@ -16,8 +17,8 @@ CONST Saved = "../obj/files/model.yaml";
 TYPE Rope = Ropes.Rope;
 
 VAR
-  c, c2: OvaCharacter.Character;
-  t, tk, fl, use: OvaCharacter.Trait;
+  c, c2, c3: OvaCharacter.Character;
+  t, tk, fl, use, elan: OvaCharacter.Trait;
   a: OvaCharacter.Attack;
   m, perk, flaw, cancel: OvaCharacter.Mod;
   mods, copy: OvaCalc.Mod;
@@ -113,6 +114,20 @@ BEGIN
   OvaCharacter.Recompute(c);
   Check.Check(~tk.hasEnd & (OvaCalc.Value(a.end) = 10), "else the attack it names: Accurate's 5 and Endurance Use's 5");
   OvaCharacter.ChangeTrait(c.traits, use, use.item, -1, R("telekinesis (x)"));
+
+  (* ---- UTF-8 names: case mapped as UTF-8 (OvaText.FoldCI), as the
+     loader and the Ada ova_fmt do; the old Latin-1 folding put Élan
+     first and tied "élan" to nothing ---- *)
+  c3 := OvaCharacter.New(); c3.name := R("Casefold");
+  elan := OvaCharacter.NewTrait(NIL, OvaRules.Ability, 1, R("Élan"), NIL);
+  OvaCharacter.InsertTrait(c3.traits, elan);
+  t := OvaCharacter.NewTrait(NIL, OvaRules.Ability, 1, R("éclair"), NIL);
+  OvaCharacter.InsertTrait(c3.traits, t);
+  Is(Traits(c3.traits), "éclair; Élan", "InsertTrait: UTF-8 names ignoring case, éclair before Élan");
+  t := OvaCharacter.NewTrait(Item("Endurance Use"), OvaRules.Weakness, -1, NIL, R("élan"));
+  OvaCharacter.InsertTrait(c3.traits, t);
+  OvaCharacter.Recompute(c3);
+  Check.Check(elan.use = -1, "an Endurance Use's detail names an Ability ignoring UTF-8 case: élan ties to Élan");
 
   (* ---- Saved and loaded ---- *)
   OvaCharacter.Recompute(c);

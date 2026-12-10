@@ -268,12 +268,16 @@ the other packages, and other places to install.
 
 ### 3. The poc libraries
 
-Four libraries, each built and installed from its own repository into
-`POCLIBDIR` (default `~/.local/lib/poc`), no root needed:
+Six libraries, from five repositories, each built and installed into
+`POCLIBDIR` (default `~/.local/lib/poc`), no root needed. pounicode
+goes before Ropes, whose `ropesutf8` (UTF-8 case mapping) is built
+against it:
 
 ```sh
 git clone https://github.com/tkurtbond/oberon-argparser.git
 (cd oberon-argparser && make -f pocGNUmakefile install)
+git clone https://github.com/tkurtbond/pounicode.git
+(cd pounicode && make install)
 git clone https://github.com/tkurtbond/oberon-ropes.git
 (cd oberon-ropes && make -f pocGNUmakefile install)
 git clone https://github.com/tkurtbond/polibfyaml.git
@@ -284,7 +288,7 @@ git clone https://github.com/tkurtbond/pofltk.git
 
 pofltk must be 0.7.0 or later (`Fl.PofltkApiVersion` 700). A library
 records the poc that built it, and another poc refuses it, so **install
-all four again after upgrading poc**.
+all of them again after upgrading poc**.
 
 ### 4. ova_cg_po
 

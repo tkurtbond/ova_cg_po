@@ -4,9 +4,10 @@
 #
 # poc builds a program from its main module's source.  The shared
 # modules come compiled, from the poc libraries argparser, ropes,
-# polibfyaml and pofltk on the library path; the program's own modules
-# it finds on the import path (src/, and test/ for the tests) and
-# compiles again on each build, so a new module needs no rule.  What poc
+# ropesutf8, pounicode, polibfyaml and pofltk on the library path; the
+# program's own modules it finds on the import path (src/, and test/
+# for the tests) and compiles again on each build, so a new module
+# needs no rule.  What poc
 # writes -- each module's .sym, .ll and .o, and the test programs --
 # goes into $(OBJ).
 #
@@ -25,13 +26,14 @@ POCFLAGS := -OC
 FYAML_LIBS := $(shell pkg-config --libs libfyaml)
 LINK := $(foreach f,$(FYAML_LIBS),-link $(f))
 
-# The libraries, each installed by its own repo into POCLIBDIR: argparser
-# and ropes (make -f pocGNUmakefile install in ArgParser and Ropes),
-# polibfyaml and pofltk (make install).  None of their sources is copied
+# The libraries, each installed by its own repo into POCLIBDIR:
+# argparser, and ropes and ropesutf8 (make -f pocGNUmakefile install in
+# ArgParser and Ropes), and pounicode, polibfyaml and pofltk (make
+# install).  None of their sources is copied
 # here.  POCLIBDIR doesn't follow PREFIX, which says where this program
 # installs.
 POCLIBDIR ?= $(HOME)/.local/lib/poc
-SHAREDLIBS := argparser ropes polibfyaml pofltk
+SHAREDLIBS := argparser ropes ropesutf8 pounicode polibfyaml pofltk
 LIBPATH := -library-path $(abspath $(POCLIBDIR))
 
 # The libraries this build takes are the ones in $(POCLIBDIR).  A library
