@@ -1,0 +1,12 @@
+{
+  "importPath": [
+    "src",
+    "test",
+    "~/Repos/Oberon/Ropes",
+    "~/Repos/Oberon/polibfyaml/src",
+    "~/Repos/Oberon/pofltk/src",
+    "~/Repos/Oberon/Peaseblossom/rtl/llvm",
+    "~/Repos/Oberon/ArgParser"
+  ],
+  "arguments": ["-OC"]
+}
