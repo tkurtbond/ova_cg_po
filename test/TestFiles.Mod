@@ -145,7 +145,7 @@ BEGIN
   ok := OvaSave.SaveAll(cs, "../obj/two-documents.yaml", msg)
     & OvaCharacter.LoadAll("../obj/two-documents.yaml", cs2, msg);
   Check.Check(ok & Named(cs2, 2, "First Of Two|Second Of Two")
-    & (Ropes.Find(OvaSave.AllToText(cs), "---", 1) < 0),
+    & ~Ropes.ContainsPattern(OvaSave.AllToText(cs), "---", 1),
     "saved as one document, the two in order");
   ok := OvaCharacter.LoadAll("data/Zurkrieg.yaml", cs, msg);
   Check.Check(ok & Named(cs, 2, "Zurkrieg|Men in Black") & cs[0].hasCombat & cs[1].isFragment & ~cs[1].hasCombat
@@ -158,16 +158,12 @@ END Several;
 
 (* A file that can't be loaded: msg must hold want. *)
 PROCEDURE Refused(path, want: ARRAY OF CHAR; what: ARRAY OF CHAR);
-  VAR c: OvaCharacter.Character; msg: Ropes.Rope; ok: BOOLEAN; m: OvaText.String; i: INTEGER;
-    found: BOOLEAN; w: Ropes.Rope;
+  VAR c: OvaCharacter.Character; msg: Ropes.Rope; ok: BOOLEAN; m: OvaText.String;
+    found: BOOLEAN;
 BEGIN
   ok := OvaCharacter.Load(path, c, msg);
   m := OvaText.Chars(msg);
-  w := Ropes.FromString(want);
-  found := FALSE; i := 0;
-  WHILE ~found & (i + Ropes.Length(w) <= Ropes.Length(msg)) DO
-    found := Ropes.Equal(Ropes.Substring(msg, i, Ropes.Length(w)), w); INC(i)
-  END;
+  found := Ropes.ContainsPattern(msg, want, 0);
   COPY(what, label); Strings.Append(": refused, saying ", label); Strings.Append(want, label);
   Check.Check(~ok & (c = NIL) & found, label);
   IF ~found THEN Out.String("    said: "); Out.String(m^); Out.Ln END
@@ -185,14 +181,7 @@ END Errors;
 
 (* Whether r holds s. *)
 PROCEDURE Holds(r: Ropes.Rope; s: ARRAY OF CHAR): BOOLEAN;
-  VAR w: Ropes.Rope; i: LONGINT;
-BEGIN
-  w := Ropes.FromString(s); i := 0;
-  WHILE i + Ropes.Length(w) <= Ropes.Length(r) DO
-    IF Ropes.Equal(Ropes.Substring(r, i, Ropes.Length(w)), w) THEN RETURN TRUE END;
-    INC(i)
-  END;
-  RETURN FALSE
+BEGIN RETURN Ropes.ContainsPattern(r, s, 0)
 END Holds;
 
 (* Whether r holds the line s, ending in a line feed. *)

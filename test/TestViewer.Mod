@@ -86,16 +86,15 @@ END ArgsOf;
 
 (* The record's pid, -1 if none. *)
 PROCEDURE PidOf(record: Rope): INTEGER;
-  VAR pos: LONGINT; n: INTEGER;
+  VAR pos, next: LONGINT; n: INTEGER;
 BEGIN
   n := -1; pos := Ropes.Find(record, "pid ", 0);
   (* "ppid " comes first; the pid line starts a line. *)
   WHILE (pos > 0) & (Ropes.Fetch(record, pos - 1) # 0AX) DO pos := Ropes.Find(record, "pid ", pos + 1) END;
   IF pos >= 0 THEN
-    INC(pos, 4); n := 0;
-    WHILE (pos < Ropes.Length(record)) & (Ropes.Fetch(record, pos) >= "0") & (Ropes.Fetch(record, pos) <= "9") DO
-      n := n * 10 + ORD(Ropes.Fetch(record, pos)) - ORD("0"); INC(pos)
-    END
+    INC(pos, 4);
+    n := SHORT(Ropes.ParseInt(record, pos, next));
+    IF next = pos THEN n := 0 END
   END;
   RETURN n
 END PidOf;

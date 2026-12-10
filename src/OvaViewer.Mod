@@ -43,6 +43,8 @@ VAR
   okular*, evince*, mupdf*, xdgOpen*, gdbus*: ARRAY 256 OF CHAR;
   (* The mupdf this program started last. *)
   lastMupdf: OvaSpawn.Process;
+  (* "0" .. "9": what IsOkular takes after "org.kde.okular-". *)
+  digits: Ropes.CharSet;
 
 (* ---- The PDF ---- *)
 
@@ -52,7 +54,7 @@ PROCEDURE Absolute(path: Rope): Rope;
   VAR r: Rope;
 BEGIN
   r := path;
-  IF (r # NIL) & (Ropes.Fetch(r, 0) # "/") & (Platform.CWD[0] # 0X) THEN
+  IF (r # NIL) & ~Ropes.HasPrefix(r, "/") & (Platform.CWD[0] # 0X) THEN
     r := Ropes.FromString(Platform.CWD);
     r := Ropes.AppendChar(r, "/");
     r := Ropes.Cat(r, path)
@@ -121,7 +123,7 @@ BEGIN
   ELSIF Ropes.EqualString(s, "evince") THEN v.kind := Evince; v.template := NIL
   ELSIF Ropes.EqualString(s, "mupdf") THEN v.kind := Mupdf; v.template := NIL
   ELSIF Ropes.EqualString(s, "xdg-open") THEN v.kind := XdgOpen; v.template := NIL
-  ELSIF Ropes.Find(s, "%f", 0) >= 0 THEN v.kind := Template; v.template := s
+  ELSIF Ropes.ContainsPattern(s, "%f", 0) THEN v.kind := Template; v.template := s
   ELSE ok := FALSE
   END;
   RETURN ok
@@ -205,11 +207,11 @@ END HexChar;
    "'" not "%27", so a URL encoded more than this opens the PDF again
    in a new tab (PLAN.md, "Findings"). *)
 PROCEDURE FileUrl*(pdf: Rope): Rope;
-  VAR r: Rope; i: LONGINT; ch: CHAR;
+  VAR r: Rope; s: OvaText.String; i: LONGINT; ch: CHAR;
 BEGIN
-  r := Ropes.FromString("file://");
-  FOR i := 0 TO Ropes.Length(pdf) - 1 DO
-    ch := Ropes.Fetch(pdf, i);
+  r := Ropes.FromString("file://"); s := OvaText.Chars(pdf);
+  FOR i := 0 TO LEN(s^) - 2 DO
+    ch := s[i];
     IF (ch >= " ") & (ch # 7FX) & (ch # "%") & (ch # "#") & (ch # "?") THEN
       r := Ropes.AppendChar(r, ch)
     ELSE
@@ -236,15 +238,15 @@ END HexDigit;
 (* doc as a path: a file: URL's path, percent-decoded; anything else as
    it is. *)
 PROCEDURE DocPath(doc: Rope): Rope;
-  VAR r: Rope; i, len: LONGINT; ch: CHAR; hi, lo: INTEGER;
+  VAR r: Rope; s: OvaText.String; i, len: LONGINT; ch: CHAR; hi, lo: INTEGER;
 BEGIN
-  IF Ropes.Find(doc, "file://", 0) # 0 THEN RETURN doc END;
-  r := NIL; len := Ropes.Length(doc); i := 7;
+  IF ~Ropes.HasPrefix(doc, "file://") THEN RETURN doc END;
+  r := NIL; s := OvaText.Chars(doc); len := LEN(s^) - 1; i := 7;
   WHILE i < len DO
-    ch := Ropes.Fetch(doc, i);
+    ch := s[i];
     hi := -1; lo := -1;
     IF (ch = "%") & (i + 2 < len) THEN
-      hi := HexDigit(Ropes.Fetch(doc, i + 1)); lo := HexDigit(Ropes.Fetch(doc, i + 2))
+      hi := HexDigit(s[i + 1]); lo := HexDigit(s[i + 2])
     END;
     IF (hi >= 0) & (lo >= 0) THEN r := Ropes.AppendChar(r, CHR(hi * 16 + lo)); INC(i, 3)
     ELSE r := Ropes.AppendChar(r, ch); INC(i)
@@ -257,17 +259,17 @@ END DocPath;
    ('/a/b.pdf',) or ("/an O'Brien.pdf",): quoted by ' or ", with \
    escapes. NIL, ok FALSE, if there is none. *)
 PROCEDURE FirstString(out: Rope; from: LONGINT; VAR next: LONGINT; VAR ok: BOOLEAN): Rope;
-  VAR r: Rope; i, len: LONGINT; q, ch: CHAR;
+  VAR r: Rope; s: OvaText.String; i, len: LONGINT; q, ch: CHAR;
 BEGIN
-  r := NIL; ok := FALSE; len := Ropes.Length(out);
+  r := NIL; ok := FALSE; s := OvaText.Chars(out); len := LEN(s^) - 1;
   i := from;
-  WHILE (i < len) & (Ropes.Fetch(out, i) # "'") & (Ropes.Fetch(out, i) # 22X) DO INC(i) END;
+  WHILE (i < len) & (s[i] # "'") & (s[i] # 22X) DO INC(i) END;
   IF i < len THEN
-    q := Ropes.Fetch(out, i); INC(i);
-    WHILE (i < len) & (Ropes.Fetch(out, i) # q) DO
-      ch := Ropes.Fetch(out, i);
+    q := s[i]; INC(i);
+    WHILE (i < len) & (s[i] # q) DO
+      ch := s[i];
       IF (ch = "\") & (i + 1 < len) THEN
-        INC(i); ch := Ropes.Fetch(out, i);
+        INC(i); ch := s[i];
         IF ch = "n" THEN ch := 0AX ELSIF ch = "t" THEN ch := 09X END
       END;
       r := Ropes.AppendChar(r, ch); INC(i)
@@ -295,14 +297,11 @@ END GdbusCall;
 (* Whether name is an okular's on the bus: org.kde.okular (started
    --unique) or org.kde.okular-PID; not its Instance_ alias. *)
 PROCEDURE IsOkular(name: Rope): BOOLEAN;
-  VAR i: LONGINT; ok: BOOLEAN;
+  VAR ok: BOOLEAN;
 BEGIN
   ok := Ropes.EqualString(name, OkularIface);
-  IF ~ok & (Ropes.Find(name, "org.kde.okular-", 0) = 0) & (Ropes.Length(name) > 15) THEN
-    ok := TRUE;
-    FOR i := 15 TO Ropes.Length(name) - 1 DO
-      IF (Ropes.Fetch(name, i) < "0") OR (Ropes.Fetch(name, i) > "9") THEN ok := FALSE END
-    END
+  IF ~ok & Ropes.HasPrefix(name, "org.kde.okular-") & (Ropes.Length(name) > 15) THEN
+    ok := Ropes.IndexSet(name, digits, FALSE, 15) < 0
   END;
   RETURN ok
 END IsOkular;
@@ -415,5 +414,6 @@ END LastMupdf;
 BEGIN
   okular := "okular"; evince := "evince"; mupdf := "mupdf";
   xdgOpen := "xdg-open"; gdbus := "gdbus";
-  OvaSpawn.None(lastMupdf)
+  OvaSpawn.None(lastMupdf);
+  Ropes.MakeCharSet("0123456789", digits)
 END OvaViewer.

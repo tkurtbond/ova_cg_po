@@ -57,7 +57,7 @@ BEGIN RETURN OvaSave.ToText(OvaWindow.character)
 END Saved;
 
 PROCEDURE Has(r: Rope; s: ARRAY OF CHAR): BOOLEAN;
-BEGIN RETURN Ropes.Find(r, s, 0) >= 0
+BEGIN RETURN Ropes.ContainsPattern(r, s, 0)
 END Has;
 
 (* Whether buffer b's text, trimmed as the tab trims it, is r (blank

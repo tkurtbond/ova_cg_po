@@ -12,7 +12,7 @@ IMPORT Ropes, Platform;
 
 TYPE
   Rope = Ropes.Rope;
-  Parts = POINTER TO ARRAY OF Rope;
+  Parts = Ropes.Pieces;
 
 (* path's parts between "/"s, without empty ones and ".", each ".."
    taking out the part before it (one at the start of an absolute path
@@ -20,7 +20,7 @@ TYPE
 PROCEDURE Split(path: Rope; VAR parts: Parts; VAR n: INTEGER);
   VAR len, start, i: LONGINT; part: Rope; abs: BOOLEAN;
 BEGIN
-  len := Ropes.Length(path); abs := (len > 0) & (Ropes.Fetch(path, 0) = "/");
+  len := Ropes.Length(path); abs := Ropes.HasPrefix(path, "/");
   NEW(parts, len DIV 2 + 1); n := 0;
   start := 0;
   WHILE start <= len DO
@@ -38,18 +38,15 @@ END Split;
 
 (* parts[from..n-1] joined by "/", after "/" if abs. *)
 PROCEDURE Join(parts: Parts; from, n: INTEGER; abs: BOOLEAN): Rope;
-  VAR r: Rope; i: INTEGER;
+  VAR r: Rope;
 BEGIN
-  IF abs THEN r := Ropes.FromString("/") ELSE r := NIL END;
-  FOR i := from TO n - 1 DO
-    IF i > from THEN r := Ropes.AppendChar(r, "/") END;
-    r := Ropes.Cat(r, parts[i])
-  END;
+  r := Ropes.Join(parts, from, n - from, "/");
+  IF abs THEN r := Ropes.Cat(Ropes.FromString("/"), r) END;
   RETURN r
 END Join;
 
 PROCEDURE IsAbsolute*(path: Rope): BOOLEAN;
-BEGIN RETURN (path # NIL) & (Ropes.Fetch(path, 0) = "/")
+BEGIN RETURN Ropes.HasPrefix(path, "/")
 END IsAbsolute;
 
 (* path without "." parts, doubled "/"s, a "/" at the end, or ".."

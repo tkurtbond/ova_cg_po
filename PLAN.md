@@ -1641,6 +1641,32 @@ build it, try it and find their way around it.
   `import -window` of the program's window, found with `xdotool search
   --pid`; 640 x 800). Capture it again so when the window changes.
 
+### Phase 20: Ropes' Phase E1 helpers [done]
+
+Ropes took over helpers that the OVA and BESM2 programs had written
+for themselves (Ropes' `PLAN.md`, Phase E1), and they are used here
+now (2026-12-10).
+
+- The six shared modules are copied again from ova_fmt_po, which
+  changed them (its `PLAN.md`, "Ropes' Phase E1 helpers").
+- `OvaPaths`: `Parts` is `Ropes.Pieces`, so `Join` uses `Ropes.Join`.
+  `Split` and `IsAbsolute` use `HasPrefix`.
+- `OvaViewer`:
+  - `FileUrl`, `DocPath` and `FirstString` loop over `OvaText.Chars`
+    instead of calling `Fetch` for each character.
+  - `DocPath` and `Absolute` use `HasPrefix`, and the `%f` test uses
+    `ContainsPattern`.
+  - `IsOkular` uses `HasPrefix` and an `IndexSet` over a digit
+    `CharSet`.
+- Tests:
+  - The six `Has` wrappers and `TestFiles`' `Holds` and `Refused` use
+    `ContainsPattern`, and `TestLinked` uses `HasPrefix`.
+  - `TestViewer.PidOf` uses `ParseInt`.
+  - `TestSpawn.Field` keeps its own digit loop: it refuses a sign,
+    which `ParseInt` would accept.
+- Checked: `make test` passed all 1606 checks, `copies.sh` included,
+  and `make test-headless` passed all 290, the same as before.
+
 ## Testing
 
 - `make test` (no display): `TestRules`, `TestCalc`, `TestFiles`,

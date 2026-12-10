@@ -51,7 +51,7 @@ BEGIN RETURN Ropes.FromString(s)
 END R;
 
 PROCEDURE Has(r: Rope; s: ARRAY OF CHAR): BOOLEAN;
-BEGIN RETURN Ropes.Find(r, s, 0) >= 0
+BEGIN RETURN Ropes.ContainsPattern(r, s, 0)
 END Has;
 
 (* Whether the tab shows the sheet of the character shown, or its

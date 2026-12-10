@@ -43,7 +43,7 @@ BEGIN RETURN OvaSave.ToText(OvaWindow.character)
 END Saved;
 
 PROCEDURE Has(r: Rope; s: ARRAY OF CHAR): BOOLEAN;
-BEGIN RETURN Ropes.Find(r, s, 0) >= 0
+BEGIN RETURN Ropes.ContainsPattern(r, s, 0)
 END Has;
 
 PROCEDURE Load(name: ARRAY OF CHAR): BOOLEAN;
@@ -247,7 +247,7 @@ BEGIN
   Check.Check((AttackCount(p) = 1) & (OvaLinkedDialog.attacks.Count() = 1) & (AttackCount(c) = 4),
     "OK: the Companion's attack, not Fukiko's");
   OvaLinkedDialog.attacks.GetText(1, s);
-  Check.Check(Ropes.Find(R(s), "Claw", 0) = 0, "listed, with its numbers");
+  Check.Check(Ropes.HasPrefix(R(s), "Claw"), "listed, with its numbers");
   Check.Check(Has(Saved(), "name: Claw"), "and saved");
   OvaLinkedDialog.attacks.SetSelected(1, TRUE);
   OvaLinkedDialog.removeAttack.DoCallback;

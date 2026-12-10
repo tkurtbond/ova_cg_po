@@ -61,7 +61,7 @@ BEGIN
 END Mods;
 
 PROCEDURE Has(r: Rope; s: ARRAY OF CHAR): BOOLEAN;
-BEGIN RETURN (r # NIL) & (Ropes.Find(r, s, 0) >= 0)
+BEGIN RETURN Ropes.ContainsPattern(r, s, 0)
 END Has;
 
 PROCEDURE Is(r: Rope; s: ARRAY OF CHAR; label: ARRAY OF CHAR);

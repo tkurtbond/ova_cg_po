@@ -51,7 +51,7 @@ BEGIN RETURN OvaSave.ToText(OvaWindow.character)
 END Saved;
 
 PROCEDURE Has(r: Rope; s: ARRAY OF CHAR): BOOLEAN;
-BEGIN RETURN Ropes.Find(r, s, 0) >= 0
+BEGIN RETURN Ropes.ContainsPattern(r, s, 0)
 END Has;
 
 PROCEDURE Red(b: OvaWidgets.NumberBox): BOOLEAN;
@@ -130,7 +130,7 @@ END Title;
 
 PROCEDURE Modified(): BOOLEAN;
   VAR s: ARRAY 128 OF CHAR;
-BEGIN Title(s); RETURN Ropes.Find(R(s), " *", 0) >= 0
+BEGIN Title(s); RETURN Ropes.ContainsPattern(R(s), " *", 0)
 END Modified;
 
 PROCEDURE Warned(text: ARRAY OF CHAR): BOOLEAN;
@@ -139,7 +139,7 @@ BEGIN
   found := FALSE;
   FOR i := 1 TO OvaWindow.warnings.Count() DO
     OvaWindow.warnings.GetText(i, line);
-    IF Ropes.Find(R(line), text, 0) >= 0 THEN found := TRUE END
+    IF Ropes.ContainsPattern(R(line), text, 0) THEN found := TRUE END
   END;
   RETURN found
 END Warned;
