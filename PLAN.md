@@ -1566,7 +1566,7 @@ on from the build order's last, with a heading `Phase N: Title`; a
 phase's parts, where it needs them, are `Phase N.M: Title` under it.
 Mark a finished phase `[done]` in its heading.
 
-### Phase 18: One copy of the modules shared with ova_fmt_po
+### Phase 18: One copy of the modules shared with ova_fmt_po [done]
 
 `OvaEntities`, `OvaText`, `OvaOut`, `OvaConfig`, `OvaCommon` and
 `OvaInline` are ova_fmt_po's, copied into `src/` (AGENTS.md). Copying
@@ -1588,7 +1588,12 @@ formatter's users build FLTK; and it isn't needed to have one copy.
   `OVA_FMT_PO`), byte for byte. Shown to fail with a line added to
   `OvaOut` (1 check) and with a missing directory (6).
 
-#### Phase 18.2: A poc library of them, installed by ova_fmt_po
+#### Phase 18.2: A poc library of them, installed by ova_fmt_po [decided against]
+
+Decided (by the user, 2026-12-10): not done. The copies stay, checked
+by `test/copies.sh`, so this repo builds with nothing from ova_fmt_po
+(Phase 19); a library installed by ova_fmt_po would undo that. What
+was proposed, kept for the record:
 
 - ova_fmt_po builds the six as a poc library (`poc -library`) and
   installs it in `$(POCLIBDIR)` (`-install-library`), as polibfyaml's
