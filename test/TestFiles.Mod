@@ -32,7 +32,7 @@ BEGIN COPY(dir, path); Strings.Append(name, path); Strings.Append(".yaml", path)
 END Path;
 
 PROCEDURE ShowNotices;
-  VAR i: INTEGER; s: OvaText.String;
+  VAR i: LONGINT; s: OvaText.String;
 BEGIN
   FOR i := 0 TO OvaCharacter.notices.n - 1 DO
     s := OvaText.Chars(OvaCharacter.notices.items[i]); Out.String("    "); Out.String(s^); Out.Ln
@@ -44,7 +44,7 @@ END ShowNotices;
 PROCEDURE RoundTrip(name: ARRAY OF CHAR; want: INTEGER);
   VAR path, saved, md, imd: ARRAY 128 OF CHAR; c, c2: OvaCharacter.Characters;
     msg, text, text2, sheet, inline: Ropes.Rope;
-    loaded, n, i: INTEGER; ok: BOOLEAN; m: OvaText.String;
+    loaded, i: INTEGER; n: LONGINT; ok: BOOLEAN; m: OvaText.String;
 BEGIN
   Path(DataDir, name, path); Path(SavedDir, name, saved);
   ok := OvaCharacter.LoadAll(path, c, msg);
