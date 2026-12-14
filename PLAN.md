@@ -825,7 +825,7 @@ loads with 27 notices.
 | `OvaLinkedDialog` | an Ability's linked content: a Transformation's form, a Magic's spells, a Companion's or Vehicle's sheet |
 | `OvaMarkdown` | the character's Markdown sheet or inline paragraph, through ova_fmt_po's `OvaCommon` and `OvaInline`; saving it to a file |
 | `OvaMarkdownTab` | the Markdown tab: the sheet or paragraph shown, Inline, Copy, Save Markdown... |
-| `OvaText`, `OvaOut`, `OvaConfig`, `OvaCommon`, `OvaInline` | ova_fmt_po's, copied |
+| `OvaText`, `OvaOut`, `OvaConfig`, `OvaCommon`, `OvaInline`, `OvaMarkup` | ova_fmt_po's, copied |
 
 `OvaRules`, `OvaCalc`, `OvaCharacter`, `OvaSave`, `OvaMarkdown`,
 `OvaSpawn`, `OvaViewer` and `OvaPaths` import no pofltk: they are

@@ -16,7 +16,7 @@ if [ ! -d "$src" ] && [ "${2:-}" = skip-missing ]; then
   echo "skip - the copies of ova_fmt_po's modules: $src isn't there (set OVA_FMT_PO_SRC)"
   exit 0
 fi
-modules="OvaEntities OvaText OvaOut OvaConfig OvaCommon OvaInline"
+modules="OvaEntities OvaText OvaOut OvaConfig OvaCommon OvaInline OvaMarkup"
 failed=0
 for m in $modules; do
   label="src/$m.Mod is ova_fmt_po's"
